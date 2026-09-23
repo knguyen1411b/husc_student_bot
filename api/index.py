@@ -39,6 +39,23 @@ app = FastAPI(
     version="2.0.0"
 )
 
+# ================= VERCEL PATH REWRITE MIDDLEWARE =================
+
+@app.middleware("http")
+async def fix_vercel_path_middleware(request: Request, call_next):
+    """Chuẩn hóa path khi Vercel rewrite đường dẫn sang /api/index.py."""
+    raw_path = request.scope.get("path", "")
+    for prefix in ["/api/index.py", "/api/index"]:
+        if raw_path.startswith(prefix):
+            new_path = raw_path[len(prefix):]
+            if not new_path.startswith("/"):
+                new_path = "/" + new_path
+            request.scope["path"] = new_path
+            break
+    response = await call_next(request)
+    return response
+
+
 # ================= TELEGRAM APP INSTANCE CHO SERVERLESS =================
 
 _telegram_app: Optional[Application] = None
@@ -77,6 +94,8 @@ def get_authenticated_client() -> HUSCClient:
 # ================= FASTAPI ENDPOINTS =================
 
 @app.get("/")
+@app.get("/api")
+@app.get("/api/index.py")
 def index():
     """Trang chủ kiểm tra trạng thái hoạt động của Serverless Function."""
     return {
@@ -92,6 +111,7 @@ def index():
 
 
 @app.api_route("/api/cron", methods=["GET", "POST"])
+@app.api_route("/cron", methods=["GET", "POST"])
 def daily_cron_trigger(
     secret: Optional[str] = Query(None),
     mode: str = Query("today", description="Chế độ kiểm tra: today, week, exam, grades, conduct, messages, news, courses, full"),
@@ -189,6 +209,7 @@ def daily_cron_trigger(
 
 
 @app.post("/api/webhook")
+@app.post("/webhook")
 async def telegram_webhook(request: Request):
     """Xử lý webhook từ Telegram khi người dùng bấm nút hoặc nhắn tin."""
     bot = get_telegram_app()
@@ -208,6 +229,7 @@ async def telegram_webhook(request: Request):
 
 
 @app.get("/api/set-webhook")
+@app.get("/set-webhook")
 def set_webhook_url(url: str = Query(..., description="Vercel App Domain, ví dụ: https://my-bot.vercel.app")):
     """Tiện ích tự động cài đặt Webhook URL cho Telegram."""
     cfg = Config.get()
