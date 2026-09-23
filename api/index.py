@@ -39,23 +39,6 @@ app = FastAPI(
     version="2.0.0"
 )
 
-# ================= VERCEL PATH REWRITE MIDDLEWARE =================
-
-@app.middleware("http")
-async def fix_vercel_path_middleware(request: Request, call_next):
-    """Chuẩn hóa path khi Vercel rewrite đường dẫn sang /api/index.py."""
-    raw_path = request.scope.get("path", "")
-    for prefix in ["/api/index.py", "/api/index"]:
-        if raw_path.startswith(prefix):
-            new_path = raw_path[len(prefix):]
-            if not new_path.startswith("/"):
-                new_path = "/" + new_path
-            request.scope["path"] = new_path
-            break
-    response = await call_next(request)
-    return response
-
-
 # ================= TELEGRAM APP INSTANCE CHO SERVERLESS =================
 
 _telegram_app: Optional[Application] = None
@@ -95,7 +78,6 @@ def get_authenticated_client() -> HUSCClient:
 
 @app.get("/")
 @app.get("/api")
-@app.get("/api/index.py")
 def index():
     """Trang chủ kiểm tra trạng thái hoạt động của Serverless Function."""
     return {
