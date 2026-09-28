@@ -32,8 +32,11 @@ LAST_NOTIFIED_MESSAGE_IDS = set()
 # Tự động nạp chat_id từ config nếu có
 _initial_cfg = Config.get()
 _initial_chat_id = _initial_cfg.get("TELEGRAM_CHAT_ID")
-if _initial_chat_id and _initial_chat_id.isdigit():
-    AUTO_NOTIFICATION_USERS.add(int(_initial_chat_id))
+if _initial_chat_id:
+    try:
+        AUTO_NOTIFICATION_USERS.add(int(_initial_chat_id))
+    except (ValueError, TypeError):
+        pass
 
 
 
@@ -227,7 +230,7 @@ async def handle_callback_query(update: Update, context: ContextTypes.DEFAULT_TY
 
     if data == "toggle_auto":
         if is_auto:
-            AUTO_NOTIFICATION_USERS.remove(chat_id)
+            AUTO_NOTIFICATION_USERS.discard(chat_id)
             is_auto = False
             status_text = "🔕 <b>Đã TẮT thông báo tự động.</b>"
         else:
@@ -345,11 +348,15 @@ async def periodic_check_task(context: ContextTypes.DEFAULT_TYPE):
                 "🔴 <b>BẠN CÓ TIN NHẮN MỚI TỪ HUSC!</b>\n"
                 "━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
             )
+            import html as py_html
             for m in unread_new:
+                sub = py_html.escape(str(m.get('subject', '')))
+                snd = py_html.escape(str(m.get('sender', '')))
+                tm = py_html.escape(str(m.get('time', '')))
                 text += (
-                    f"✉️ <b>{m.get('subject')}</b>\n"
-                    f"  ├ 👤 Người gửi: <b>{m.get('sender')}</b>\n"
-                    f"  ├ 🕒 Thời gian: <code>{m.get('time')}</code>\n"
+                    f"✉️ <b>{sub}</b>\n"
+                    f"  ├ 👤 Người gửi: <b>{snd}</b>\n"
+                    f"  ├ 🕒 Thời gian: <code>{tm}</code>\n"
                     f"  └ 🔗 <a href='{m.get('link')}'>Xem chi tiết trên HUSC</a>\n\n"
                 )
 

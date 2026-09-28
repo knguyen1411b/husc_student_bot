@@ -17,11 +17,13 @@ class Config:
         env_path = Path(__file__).parent.parent / ".env"
         file_env = dotenv_values(env_path) if env_path.exists() else {}
 
+        # Ưu tiên STUDENT_ID từ env/file, sau đó đến USERNAME từ file .env
+        # Lưu ý: Trên Windows, os.getenv("USERNAME") là tên user máy tính (VD: knguyen1411b) nên cần tránh ghi đè
         student_id = (
-            os.getenv("USERNAME")
-            or os.getenv("STUDENT_ID")
+            os.getenv("STUDENT_ID")
             or file_env.get("STUDENT_ID")
             or file_env.get("USERNAME")
+            or (os.getenv("USERNAME") if os.name != "nt" else "")
             or ""
         )
         password = os.getenv("PASSWORD") or file_env.get("PASSWORD") or ""
@@ -30,9 +32,9 @@ class Config:
         cron_secret = os.getenv("CRON_SECRET") or file_env.get("CRON_SECRET") or ""
 
         return {
-            "STUDENT_ID": student_id.strip(),
-            "PASSWORD": password,
-            "TELEGRAM_BOT_TOKEN": bot_token.strip(),
-            "TELEGRAM_CHAT_ID": chat_id.strip(),
-            "CRON_SECRET": cron_secret.strip(),
+            "STUDENT_ID": str(student_id).strip(),
+            "PASSWORD": str(password),
+            "TELEGRAM_BOT_TOKEN": str(bot_token).strip(),
+            "TELEGRAM_CHAT_ID": str(chat_id).strip(),
+            "CRON_SECRET": str(cron_secret).strip(),
         }

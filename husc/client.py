@@ -174,12 +174,20 @@ class HUSCClient:
         if not self.is_logged_in:
             raise PermissionError("Bạn cần đăng nhập trước khi xem tin nhắn.")
 
-        res = self.session.post(
-            self.MESSAGE_INBOX_URL,
-            data={"page": page, "search": ""},
-            headers={"X-Requested-With": "XMLHttpRequest"},
-            timeout=self.timeout
-        )
+        res = None
+        try:
+            res = self.session.post(
+                self.MESSAGE_INBOX_URL,
+                data={"page": page, "search": ""},
+                headers={"X-Requested-With": "XMLHttpRequest"},
+                timeout=self.timeout
+            )
+        except Exception:
+            res = None
+
+        if res is None or res.status_code != 200 or not res.text.strip():
+            # Fallback sang phương thức GET nếu POST không được chấp nhận
+            res = self.session.get(self.MESSAGE_INBOX_URL, timeout=self.timeout)
 
         if res.status_code != 200:
             raise RuntimeError(f"Không thể tải tin nhắn (Status code: {res.status_code})")

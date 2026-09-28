@@ -15,6 +15,9 @@ from .parsers import (
     parse_school_news,
 )
 from .formatters import (
+    VN_TZ,
+    get_vietnam_now,
+    get_vietnam_today,
     format_weekly_telegram,
     format_today_telegram,
     format_exam_schedule_telegram,
@@ -38,6 +41,9 @@ __version__ = "2.0.0"
 __all__ = [
     "Config",
     "HUSCClient",
+    "VN_TZ",
+    "get_vietnam_now",
+    "get_vietnam_today",
     "load_period_config",
     "get_period_time_range",
     "format_period_display",

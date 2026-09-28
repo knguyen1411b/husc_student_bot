@@ -23,6 +23,7 @@ from husc.bot import (
     send_direct_message,
 )
 from husc.formatters import (
+    get_vietnam_now,
     format_today_telegram,
     format_weekly_telegram,
     format_exam_schedule_telegram,
@@ -83,7 +84,7 @@ def index():
     return {
         "status": "online",
         "service": "HUSC Student Portal Assistant (Vercel Serverless)",
-        "timestamp": datetime.datetime.now().isoformat(),
+        "timestamp": get_vietnam_now().isoformat(),
         "endpoints": {
             "cron_trigger": "/api/cron (Dành cho cron-job.org / Vercel Cron gọi định kỳ)",
             "telegram_webhook": "/api/webhook (Dành cho Telegram Webhook)",
@@ -182,7 +183,7 @@ def daily_cron_trigger(
             "message": "Cron check executed and notifications sent to Telegram!",
             "mode": mode,
             "chat_id": chat_id,
-            "timestamp": datetime.datetime.now().isoformat(),
+            "timestamp": get_vietnam_now().isoformat(),
             "details": sent_messages
         }
 

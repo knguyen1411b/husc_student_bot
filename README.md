@@ -79,9 +79,17 @@ CRON_SECRET=your_secret_key_here
 python telegram_bot.py
 ```
 
-### 3. Triển khai Serverless trên Vercel
+### 3. Triển khai Serverless & Vercel Cron (Tự động 100%)
 
-Xem hướng dẫn chi tiết tại [VERCEL_DEPLOY.md](VERCEL_DEPLOY.md).
+1. **Deploy lên Vercel**:
+   - Push mã nguồn lên GitHub (Private repo).
+   - Truy cập [vercel.com](https://vercel.com) -> **Add New Project** -> Chọn repo.
+   - Thêm các Environment Variables: `STUDENT_ID`, `PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CRON_SECRET` *(tùy chọn)*.
+   - Bấm **Deploy**.
+2. **Kích hoạt Telegram Webhook**:
+   - Truy cập: `https://your-bot-domain.vercel.app/api/set-webhook?url=https://your-bot-domain.vercel.app`
+3. **Tự động gửi thông báo mỗi sáng**:
+   - File `vercel.json` đã được cấu hình sẵn Vercel Cron để tự động gọi `/api/cron?mode=full` vào lúc **06:30 sáng** (giờ Việt Nam).
 
 ---
 
